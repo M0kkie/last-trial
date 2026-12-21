@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра — {{ room.name }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pixel.css') }}">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+</head>
+<body class="pixel-world">
+
+<div class="game-background game-bg-round-1" id="game-background"></div>
+
+{% set is_host = (user.is_authenticated and user.id == room.host_id) %}
+{% if is_host %}
+    <div class="host-panel-floating">
+        <button type="button" class="btn host-panel-btn" id="btn-host-panel">
+            Панель ведущего
+        </button>
+    </div>
+{% endif %}
+
+<div class="game-layout">
+    <!-- Игроки слева -->
+    <aside class="players-column players-left">
+        {% set left_slots = room.slots[:4] %}
+        {% for slot in left_slots %}
+            {% set info = players_info.get(slot.user_id) if slot.user_id else None %}
+            <div class="player-card
+                        {% if slot.user_id %}occupied{% else %}empty{% endif %}
+                        {% if slot.user_id and slot.user_id == user.id %}me{% endif %}
+                        {% if info and info.is_dead %}dead{% endif %}"
+                 data-slot="{{ slot.slot_number }}"
+                 {% if slot.user_id %}data-user-id="{{ slot.user_id }}"{% endif %}>
+                {% if slot.user_id %}
+                    {% set hood_file = 'images/hood-' ~ slot.slot_number ~ '.png' %}
+                {% else %}
+                    {% set hood_file = 'images/slot-empty.png' %}
+                {% endif %}
+                <img class="player-hood" src="{{ url_for('static', filename=hood_file) }}" alt="" aria-hidden="true">
+                <div class="player-slot-label">Игрок {{ slot.slot_number }}</div>
+                <div class="player-slot-name">
+                    {% if slot.user_id %}
+                        {{ slot.user.username }}
+                    {% else %}
+                        Свободно
+                    {% endif %}
+                </div>
+                <div class="player-slot-status">
+                    {% if info %}
+                        <div class="player-hp-score">
+                            HP: {{ info.hp }} | Очки: {{ info.score }}
+                        </div>
+                    {% else %}
+                        <div class="player-hp-score">
+                            HP: ? | Очки: 0
+                        </div>
+                    {% endif %}
+
+                    <!-- Контейнеры эффектов игрока -->
+                    <div class="player-effects-row">
+                        <div class="player-effects-pill player-effects-items"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Предметы</span>
+                        </div>
+                        <div class="player-effects-pill player-effects-buffs"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Баффы</span>
+                        </div>
+                        <div class="player-effects-pill player-effects-debuffs"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Дебаффы</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+
+        {# Карточка команды под игроком 4 #}
+        <div class="player-card occupied team-card-block">
+            <div class="player-slot-status">
+                <div class="player-effects-row">
+                    <div class="player-effects-pill team-effects-debuffs" id="team-debuffs-pill">
+                        <span class="pill-title">Дебаффы команды</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Центральный контейнер игры -->
+    <main class="game-center">
+
+        <!-- Контейнер HP босса над панелью -->
+        <div id="boss-hp-container" class="boss-hp-container" style="display:none;">
+            <div class="boss-hp-header">
+                <span class="boss-hp-title">Boss</span>
+            </div>
+            <div class="boss-hp-bar">
+                <div class="boss-hp-bar-fill" id="boss-hp-bar-fill">
+                    <span class="boss-hp-bar-text" id="boss-hp-bar-text">{{ game_state.boss_hp }}/100</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-panel">
+            <div class="game-panel-top">
+                <div class="top-left-group">
+                    <div class="round-indicator" id="round-indicator">
+                        Раунд: <span id="round-number">{{ game_state.current_round }}</span> /
+                        <span id="round-total">7</span>
+                    </div>
+
+                    <div class="boss-round-indicator" id="boss-round-indicator" style="display:none;">
+                        БОСС
+                    </div>
+
+                    <div class="boss-round-indicator" id="boss-circle-indicator" style="display:none;">
+                        Круг:&nbsp;<span id="boss-round-number">{{ game_state.boss_round }}</span>
+                    </div>
+
+                    <div class="turn-indicator" id="turn-indicator" style="display:none;">
+                        <span id="turn-label">Ваш ход</span>
+                    </div>
+                </div>
+
+                <div class="timer-indicator">
+                    {% if is_host %}
+                        <button id="btn-pause" class="btn btn-secondary btn-small pause-btn" style="margin-right:8px;">
+                            <span class="pause-icon"></span>
+                        </button>
+                    {% endif %}
+                    Таймер: <span id="timer-display">1:00</span>
+                </div>
+            </div>
+
+            <div class="game-panel-content" id="game-content">
+                <div class="stage stage-wait">
+                    <h1>Подготовка к игре</h1>
+                    <p>Ожидаем начала раунда от ведущего.</p>
+                </div>
+            </div>
+
+            <div class="game-panel-footer">
+                {% if is_host %}
+                    <button id="btn-start-round" class="btn btn-primary">Начать раунд</button>
+                    <button id="btn-correct" class="btn btn-success" style="display: none;">Правильно</button>
+                    <button id="btn-wrong" class="btn btn-danger" style="display: none;">Не правильно</button>
+                    <button id="btn-finish-vote" class="btn btn-primary" style="display: none;">
+                        Завершить голосование
+                    </button>
+                    <button id="btn-vote-results-continue-footer" class="btn btn-primary" style="display: none;">
+                        Продолжить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Игроки справа -->
+    <aside class="players-column players-right">
+        {% set right_slots = room.slots[4:] %}
+        {% for slot in right_slots %}
+            {% set info = players_info.get(slot.user_id) if slot.user_id else None %}
+            <div class="player-card
+                        {% if slot.user_id %}occupied{% else %}empty{% endif %}
+                        {% if slot.user_id and slot.user_id == user.id %}me{% endif %}
+                        {% if info and info.is_dead %}dead{% endif %}"
+                 data-slot="{{ slot.slot_number }}"
+                 {% if slot.user_id %}data-user-id="{{ slot.user_id }}"{% endif %}>
+                {% if slot.user_id %}
+                    {% set hood_file = 'images/hood-' ~ slot.slot_number ~ '.png' %}
+                {% else %}
+                    {% set hood_file = 'images/slot-empty.png' %}
+                {% endif %}
+                <img class="player-hood" src="{{ url_for('static', filename=hood_file) }}" alt="" aria-hidden="true">
+                <div class="player-slot-label">Игрок {{ slot.slot_number }}</div>
+                <div class="player-slot-name">
+                    {% if slot.user_id %}
+                        {{ slot.user.username }}
+                    {% else %}
+                        Свободно
+                    {% endif %}
+                </div>
+                <div class="player-slot-status">
+                    {% if info %}
+                        <div class="player-hp-score">
+                            HP: {{ info.hp }} | Очки: {{ info.score }}
+                        </div>
+                    {% else %}
+                        <div class="player-hp-score">
+                            HP: ? | Очки: 0
+                        </div>
+                    {% endif %}
+
+                    <div class="player-effects-row">
+                        <div class="player-effects-pill player-effects-items"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Предметы</span>
+                        </div>
+                        <div class="player-effects-pill player-effects-buffs"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Баффы</span>
+                        </div>
+                        <div class="player-effects-pill player-effects-debuffs"
+                             data-user-id="{{ slot.user_id if slot.user_id }}">
+                            <span class="pill-title">Дебаффы</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </aside>
+</div>
+
+<!-- Модальное окно выбора игрока (для эффектов локаций и магазина) -->
+<div class="modal player-select-modal" id="player-select-modal">
+    <div class="player-select-content">
+        <h3 id="player-select-title">Выбор игрока</h3>
+        <p id="player-select-description">
+            Выберите игрока, на которого будет применён эффект.
+        </p>
+        <div class="player-select-list" id="player-select-list"></div>
+        <div class="player-select-actions">
+            <button type="button" class="btn btn-secondary" id="player-select-cancel">
+                Отмена
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно обмена очков -->
+<div class="modal player-exchange-modal" id="player-exchange-modal">
+    <div class="player-select-content">
+        <h3 id="player-exchange-title">Обмен очков</h3>
+        <p id="player-exchange-description">
+            Выберите, от кого и кому будут переданы очки.
+        </p>
+
+        <div class="exchange-row">
+            <div class="exchange-column">
+                <div class="exchange-label">От кого</div>
+                <div class="player-select-list" id="exchange-from-list"></div>
+            </div>
+            <div class="exchange-column">
+                <div class="exchange-label">Кому</div>
+                <div class="player-select-list" id="exchange-to-list"></div>
+            </div>
+        </div>
+
+        <div class="player-select-actions">
+            <button type="button" class="btn btn-secondary" id="exchange-cancel">
+                Отмена
+            </button>
+            <button type="button" class="btn btn-primary" id="exchange-submit" disabled>
+                Обменять
+            </button>
+        </div>
+
+        <div id="exchange-hint" style="margin-top:8px; font-size:12px; opacity:0.8;">
+            Выберите игроков, чтобы увидеть условия обмена.
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно управления игроками (панель ведущего) -->
+<div class="modal player-manage-modal" id="player-manage-modal">
+    <div class="player-select-content">
+        <h3>Управление игроками</h3>
+        <p style="font-size:13px; opacity:0.8;">
+            Ведущий может вручную изменить HP, очки, убить или воскресить игрока.
+        </p>
+        <div class="player-select-list" id="player-manage-list"></div>
+        <div class="player-select-actions">
+            <button type="button" class="btn btn-secondary" id="player-manage-close">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Поповер для предметов/баффов/дебаффов -->
+<div id="effects-popover" class="effects-popover" style="display:none;">
+    <div class="effects-popover-inner">
+        <div class="effects-popover-header">
+            <span id="effects-popover-title"></span>
+        </div>
+        <div id="effects-popover-list" class="effects-popover-list">
+            <!-- наполняется из JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+window.gameState = {
+    roomId: {{ room.id }},
+    isHost: {{ (user.is_authenticated and user.id == room.host_id) | tojson }},
+    isPlayer: {{ (user.is_authenticated and (user.id != room.host_id)) | tojson }},
+    currentUserId: {{ (user.id if user.is_authenticated else None) | tojson }},
+    teamName: {{ room.team_name | tojson }},
+    questions: {{ questions | tojson }},
+    usedQuestionIndices: {{ used_question_indices | tojson }},
+    totalRounds: 7,
+    playersInfo: {{ players_info | tojson }},
+    locations: {{ locations | tojson }},
+    shopItems: {{ shop_items | tojson }},
+    playerItems: {{ player_items | tojson }},
+    serverPhase: {{ game_state.phase | tojson }},
+    serverCurrentRound: {{ game_state.current_round }},
+    serverTimeLeft: {{ time_left }},
+    serverCurrentAnsweringUserId: {{ game_state.current_answering_user_id | tojson }},
+    serverCurrentQuestionIndex: {{ game_state.current_question_index | tojson }},
+    serverCurrentLocationId: {{ game_state.current_location_id | tojson }},
+    serverIsShopLocation: {{ (game_state.is_shop_location or False) | tojson }},
+    serverRoundRandomLocationId: {{ game_state.round_random_location_id | tojson }},
+    serverBossHp: {{ game_state.boss_hp | tojson }},
+    serverBossRound: {{ game_state.boss_round | tojson }},
+    serverShopStock: {{ (shop_stock or None) | tojson }},
+    serverBossState: {{ boss_state_obj | tojson }},
+    serverIsPaused: {{ (game_state.is_paused or False) | tojson }},
+    slotsMap: {{ slots_map | tojson }},
+
+    effectsMeta: {}
+};
+</script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

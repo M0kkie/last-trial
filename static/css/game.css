@@ -1,0 +1,903 @@
+/* Фон игровой комнаты (для разных раундов потом будем менять класс/картинку) */
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #fff;
+    overflow: hidden;
+}
+
+.game-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("../images/background-game-1.jpg") center center / cover no-repeat;
+}
+
+/* Фоны по номерам раундов */
+.game-bg-round-1 { background-image: url("../images/bg-round-1.jpg"); }
+.game-bg-round-2 { background-image: url("../images/bg-round-2.jpg"); }
+.game-bg-round-3 { background-image: url("../images/bg-round-3.jpg"); }
+.game-bg-round-4 { background-image: url("../images/bg-round-4.jpg"); }
+.game-bg-round-5 { background-image: url("../images/bg-round-5.jpg"); }
+.game-bg-round-6 { background-image: url("../images/bg-round-6.jpg"); }
+.game-bg-round-7 { background-image: url("../images/bg-round-7.jpg"); }
+.game-bg-boss    { background-image: url("../images/bg-boss.jpg"); }
+.game-bg-default { background-image: url("../images/background-game-1.jpg"); }
+
+.game-bg-location-source  { background-image: url("../images/background-location-source.jpg"); }
+.game-bg-location-library { background-image: url("../images/background-location-library.jpg"); }
+.game-bg-location-altar   { background-image: url("../images/background-location-altar.jpg"); }
+.game-bg-location-market  { background-image: url("../images/background-location-market.jpg"); }
+.game-bg-location-lab     { background-image: url("../images/background-location-lab.jpg"); }
+.game-bg-shop             { background-image: url("../images/background-shop.jpg"); }
+
+/* Общий лэйаут: слева и справа игроки, в центре панель */
+
+.game-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 220px;
+    grid-template-rows: 100vh;
+    align-items: stretch;
+    justify-items: stretch;
+}
+
+/* Колонки игроков */
+
+.players-column {
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.players-left  { align-items: flex-start; }
+.players-right { align-items: flex-end; }
+
+/* Карточка игрока / команды */
+
+.player-card {
+    width: 190px;
+    border-radius: 16px;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+}
+
+.player-slot-label {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.player-slot-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.player-slot-status {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+/* Состояния карточек */
+
+.player-card.empty {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.player-card.occupied { border-left: 4px solid #42a5f5; }
+.player-card.me       { border-left: 4px solid #ffeb3b; }
+
+.player-card.dead {
+    opacity: 0.4;
+    border-style: dashed;
+}
+
+.player-card.dead .player-slot-name {
+    text-decoration: line-through;
+}
+
+/* Отступ карточки команды от игрока 4 */
+
+.team-card-block {
+    margin-top: 4px;
+}
+
+/* Голос отдан (для ведущего) */
+.player-card.voted-by-player {
+    border-left: 4px solid #66bb6a;
+    box-shadow: 0 0 10px rgba(102, 187, 106, 0.7);
+}
+
+/* Нижняя строка карточки: контейнеры Предметы/Баффы/Дебаффы */
+
+.player-effects-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.player-effects-pill {
+    flex: 1;
+    min-width: 0;
+    border-radius: 999px;
+    padding: 2px 6px;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    cursor: default;
+    user-select: none;
+    position: relative;
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #eee;
+}
+
+.player-effects-pill.has-effects {
+    cursor: pointer;
+}
+
+.player-effects-pill.has-effects:hover {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
+    transform: translateY(-1px);
+}
+
+.player-effects-items  { }
+.player-effects-buffs  { }
+.player-effects-debuffs{ }
+
+.pill-title {
+    white-space: nowrap;
+}
+
+/* Центральная панель */
+
+.game-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.game-panel {
+    width: 80%;
+    max-width: 900px;
+    min-height: 60vh;
+    background: rgba(0, 0, 0, 0.82);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Верхняя строка */
+
+.game-panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 15px;
+}
+
+.round-indicator,
+.timer-indicator {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Центральная область */
+
+.game-panel-content {
+    flex: 1;
+    border-radius: 18px;
+    background: radial-gradient(circle at top, rgba(81, 45, 168, 0.32), rgba(0, 0, 0, 0.9));
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage {
+    text-align: center;
+}
+
+.stage-wait h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.stage-wait p {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* Вопросы */
+
+.stage-questions .question-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.stage-questions .question-text {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+/* Нижняя панель с кнопками ведущего */
+
+.game-panel-footer {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+/* Кнопки */
+
+.btn {
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.btn-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn.btn-primary.btn-disabled:hover {
+    background: #512da8; /* без подсветки */
+    box-shadow: none;
+    transform: none;
+}
+
+.btn-primary {
+    background: #512da8;
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(81, 45, 168, 0.5);
+}
+
+.btn-primary:hover {
+    background: #5e35b1;
+    box-shadow: 0 0 0 2px rgba(94, 53, 177, 0.7);
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: #2e7d32;
+    color: #fff;
+}
+
+.btn-success:hover {
+    background: #388e3c;
+}
+
+.btn-danger {
+    background: #c62828;
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s.ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.20);
+    transform: translateY(-1px);
+}
+
+.btn-small {
+    font-size: 12px;
+    padding: 4px 10px;
+}
+
+/* Адаптив */
+
+@media (max-width: 900px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        overflow-y: auto;
+    }
+
+    .players-column {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .player-card {
+        width: 44%;
+        max-width: 220px;
+    }
+
+    .team-card-block {
+        width: 44%;
+        max-width: 220px;
+    }
+
+    .game-panel {
+        width: 94%;
+        margin: 12px auto;
+    }
+}
+
+/* === Модальное окно выбора игрока === */
+
+.player-select-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-select-modal.show {
+    display: flex;
+}
+
+.player-select-content {
+    width: 360px;
+    max-width: 90vw;
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    padding: 16px 18px 14px;
+}
+
+.player-select-content h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.player-select-content p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.player-select-list {
+    max-height: 260px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.player-select-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.player-select-name {
+    font-weight: 600;
+}
+
+.player-select-info {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-left: 6px;
+}
+
+.player-select-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.player-hp-score {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.player-items {
+    margin-top: 2px;
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+.player-item-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 0 2px 2px 0;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    font-size: 10px;
+}
+
+.player-exchange-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 2100;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-exchange-modal.show {
+    display: flex;
+}
+
+.exchange-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.exchange-column {
+    flex: 1;
+    min-width: 140px;
+}
+
+.exchange-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+    opacity: 0.85;
+}
+
+/* Плавающая кнопка "Панель ведущего" слева снизу */
+
+.host-panel-floating {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1500;
+}
+
+.host-panel-btn {
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 13px;
+    padding: 8px 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.host-panel-btn:hover {
+    background: rgba(81, 45, 168, 0.9);
+    box-shadow: 0 0 0 2px rgba(81, 45, 168, 0.6);
+    transform: translateY(-1px);
+}
+
+/* Модалка управления игроками */
+
+.player-manage-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 2100;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-manage-modal.show {
+    display: flex;
+}
+
+.player-manage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+}
+
+.player-manage-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.player-manage-name {
+    font-weight: 600;
+}
+
+.player-manage-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-left: 8px;
+}
+
+.player-manage-inputs {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.player-manage-inputs input {
+    width: 50px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 12px;
+}
+
+.player-manage-buttons {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.btn-xs {
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 999px;
+}
+
+/* Индикатор текущего отвечающего игрока */
+
+.player-card-answering-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #2e7d32;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #fff;
+    box-shadow: 0 0 6px rgba(46, 125, 50, 0.8);
+}
+
+/* ================== ПОПОВЕР ПРЕДМЕТОВ/БАФФОВ/ДЕБАФФОВ ================== */
+
+.effects-popover {
+    position: fixed;
+    z-index: 3000;
+    pointer-events: none;
+}
+
+.effects-popover-inner {
+    max-width: 260px;
+    background: rgba(0, 0, 0, 0.96);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+.effects-popover-header {
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #e1bee7;
+}
+
+.effects-popover-list {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.effects-popover-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.effects-popover-item:last-child {
+    margin-bottom: 0;
+}
+
+.effects-popover-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.effects-popover-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.effects-popover-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.effects-popover-name {
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-size: 12px;
+}
+
+.effects-popover-desc {
+    font-size: 11px;
+    opacity: 0.85;
+}
+
+/* Оформление голосования */
+
+.vote-warning {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffeb3b;
+}
+
+.vote-list {
+    margin-top: 10px;
+}
+
+.vote-row-container {
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 6px 8px;
+    margin-bottom: 6px;
+}
+
+.vote-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.vote-player-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Лог босса */
+.boss-log-line {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.boss-round-indicator,
+.turn-indicator {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 14px;
+}
+
+.turn-indicator {
+    background: rgba(76, 175, 80, 0.14);
+    border-color: rgba(129, 199, 132, 0.5);
+}
+
+/* Кнопка паузы/старта как иконка */
+
+.pause-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+}
+
+.pause-btn .pause-icon {
+    position: relative;
+    width: 14px;
+    height: 14px;
+}
+
+.pause-btn.is-pause .pause-icon::before,
+.pause-btn.is-pause .pause-icon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 14px;
+    background: #ffffff;
+    border-radius: 2px;
+}
+
+.pause-btn.is-pause .pause-icon::before {
+    left: 0;
+}
+
+.pause-btn.is-pause .pause-icon::after {
+    right: 0;
+}
+
+.pause-btn.is-start .pause-icon::before,
+.pause-btn.is-start .pause-icon::after {
+    content: none;
+}
+
+.pause-btn.is-start .pause-icon {
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid.transparent;
+    border-left: 12px solid #ffffff;
+}
+
+/* Группа в левом верхнем углу */
+
+.top-left-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.boss-round-indicator,
+.turn-indicator {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 15px;
+}
+
+/* Контейнер HP босса над центральной панелью */
+
+.boss-hp-container {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    max-width: 720px;
+    min-width: 260px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.boss-hp-header {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.boss-hp-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.9;
+}
+
+/* Полоса HP */
+
+.boss-hp-bar {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.boss-hp-bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(90deg, #4caf50, #81c784);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    box-sizing: border-box;
+    transition: width 0.25s ease-out;
+}
+
+.boss-hp-bar-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 900px) {
+    .boss-hp-container {
+        width: 80%;
+        top: 12px;
+    }
+}
+
+.loc-hint {
+    position: relative;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+}
+
+.loc-hint::after {
+    content: attr(data-hint);
+    position: absolute;
+    left: 0;
+    bottom: 120%;
+    max-width: 260px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: normal;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s.ease;
+    z-index: 5;
+}
+
+.loc-hint::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    bottom: 115%;
+    border-width: 5px;
+    border-style: solid;
+    border-color: rgba(0, 0, 0, 0.9) transparent transparent transparent;
+    opacity: 0;
+    transition: opacity 0.15s.ease;
+    z-index: 6;
+}
+
+.loc-hint:hover::after,
+.loc-hint:hover::before {
+    opacity: 1;
+    transform: translateY(0);
+}

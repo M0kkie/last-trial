@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-lobby{% endblock %}
+
+{% block title %}Комната {{ room.id }} — {{ room.name }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="room-container">
+    <div class="room-card">
+        <!-- Заголовки комнаты -->
+        <div class="room-header">
+            <h1 class="room-name">{{ room.name }}</h1>
+            <div class="room-subtitle">
+                <span>Команда:</span>
+                {% if user.is_authenticated and user.id == room.host_id %}
+                    <!-- Ведущий может менять название команды -->
+                    <form method="POST"
+                          action="{{ url_for('main.room_page', room_id=room.id) }}"
+                          class="team-name-form">
+                        <input type="text" name="team_name"
+                               value="{{ room.team_name }}"
+                               maxlength="80"
+                               class="team-name-input">
+                        <button type="submit" class="btn btn-small">Сохранить</button>
+                    </form>
+                {% else %}
+                    <span class="team-name-text">{{ room.team_name }}</span>
+                {% endif %}
+            </div>
+
+            <div class="room-info-line">
+                <span>Игроки:
+                    {{ slots | selectattr('user_id', 'ne', None) | list | length }}/8
+                </span>
+            </div>
+        </div>
+
+        <!-- Слоты игроков -->
+        <div class="slots-section">
+            <h2 class="section-title">Слоты игроков</h2>
+            <div class="slots-list">
+                {% for slot in slots %}
+                    {% set occupied = slot.user_id is not none %}
+                    {% set is_current = user.is_authenticated and slot.user_id == user.id %}
+                    <div class="slot-item
+                                {% if occupied and not is_current %}slot-occupied{% endif %}
+                                {% if is_current %}slot-current{% endif %}
+                                {% if slot.is_ready %}slot-ready{% endif %}"
+                         data-slot="{{ slot.slot_number }}">
+                        {% if occupied %}
+                            {% set portrait = 'images/hood-' ~ slot.slot_number ~ '.png' %}
+                        {% else %}
+                            {% set portrait = 'images/slot-empty.png' %}
+                        {% endif %}
+                        <img class="slot-portrait"
+                             src="{{ url_for('static', filename=portrait) }}"
+                             alt="">
+                        <div class="slot-left">
+                            <div class="slot-label">Игрок {{ slot.slot_number }}</div>
+                            <div class="slot-user">
+                                {% if occupied %}
+                                    {{ slot.user.username }}
+                                {% else %}
+                                    Свободно
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="slot-right">
+                            {% if user.is_authenticated and not room.is_closed %}
+                                {% if not occupied and user.id != room.host_id %}
+                                    <!-- свободный слот: можно занять (ведущий не может) -->
+                                    <form method="POST"
+                                          action="{{ url_for('main.room_page', room_id=room.id) }}">
+                                        <input type="hidden" name="action" value="take_slot">
+                                        <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                                        <button type="submit" class="btn btn-secondary btn-small">
+                                            Занять место
+                                        </button>
+                                    </form>
+                                {% elif is_current and not slot.is_ready %}
+                                    <!-- это наш слот, можно его освободить -->
+                                    <form method="POST"
+                                          action="{{ url_for('main.room_page', room_id=room.id) }}"
+                                          style="display: inline-block; margin-right: 6px;">
+                                        <input type="hidden" name="action" value="free_slot">
+                                        <button type="submit" class="btn btn-secondary btn-small">
+                                            Освободить слот
+                                        </button>
+                                    </form>
+                                {% elif is_current and slot.is_ready %}
+                                    <span class="slot-note">Готов</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Ведущий -->
+        <div class="host-section">
+            <h2 class="section-title">Ведущий</h2>
+            <div class="host-box">
+                <img class="host-portrait" src="{{ url_for('static', filename='images/host-portrait.png') }}" alt="">
+                <span class="host-label">Ведущий:</span>
+                <span class="host-name">{{ room.host.username }}</span>
+            </div>
+        </div>
+
+        <!-- Панель действий под контейнером -->
+        <div class="actions-section">
+            {% if user.is_authenticated and user.id == room.host_id %}
+                <!-- Панель ведущего -->
+                <form method="POST"
+                      action="{{ url_for('main.room_page', room_id=room.id) }}"
+                      class="host-actions">
+                    <input type="hidden" name="action" value="start_or_close">
+                    <button type="submit"
+                            name="host_action"
+                            value="start"
+                            class="btn start-btn"
+                            {% if not slots | selectattr('is_ready', 'eq', True) | list %}
+                                disabled
+                            {% endif %}>
+                        Начать игру
+                    </button>
+                    <button type="submit"
+                            name="host_action"
+                            value="close"
+                            class="btn close-btn">
+                        Закрыть комнату
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if user.is_authenticated and user.id != room.host_id %}
+                <!-- Панель игрока -->
+                <div class="player-actions">
+                    {% set my_slot = (slots | selectattr('user_id', 'equalto', user.id) | list | first) %}
+                    {% if my_slot %}
+                        <form method="POST"
+                              action="{{ url_for('main.room_page', room_id=room.id) }}"
+                              class="ready-form">
+                            <input type="hidden" name="action" value="toggle_ready">
+                            <button type="submit"
+                                    class="btn {% if my_slot.is_ready %}not-ready-btn{% else %}ready-btn{% endif %}">
+                                {% if my_slot.is_ready %}Не готов{% else %}Готов{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for('main.room_page', room_id=room.id) }}"
+                          class="leave-form">
+                        <input type="hidden" name="action" value="leave_room">
+                        <button type="submit" class="btn leave-btn">
+                            Выйти из комнаты
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно "Ведущий закрыл комнату" пока сделаем на JS как alert,
+     позже можно вынести в отдельный шаблон/модалку -->
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/room.js') }}"></script>
+{% endblock %}

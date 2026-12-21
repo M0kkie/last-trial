@@ -1,0 +1,467 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+    --px-void: #070409;
+    --px-ruin: #2a0d10;
+    --px-blood: #6b1218;
+    --px-cta: #7a1c1c;
+    --px-gold: #e4c56a;
+    --px-gold-hi: #f8e7a8;
+    --px-cream: #f3ead2;
+    --px-ink: #14080a;
+    --px-panel: rgba(12, 6, 8, 0.88);
+    --hood-1: #e8b84a;
+    --hood-2: #e07ab5;
+    --hood-3: #5aa6e8;
+    --hood-4: #e07a3a;
+    --hood-5: #d94a4a;
+    --hood-6: #c4a574;
+    --hood-7: #f2f0e6;
+    --hood-8: #6fbf73;
+}
+
+html {
+    image-rendering: pixelated;
+}
+
+body,
+.pixel-world {
+    font-family: "VT323", monospace;
+    color: var(--px-cream);
+    letter-spacing: 0.03em;
+    background: var(--px-void);
+}
+
+.logo-title,
+.panel-title,
+.room-name,
+.stage-wait h1,
+.stage h2,
+.round-indicator,
+.timer-indicator,
+.boss-hp-title,
+.boss-round-indicator,
+.results-section-title {
+    font-family: "Press Start 2P", monospace;
+    line-height: 1.7;
+    text-shadow: 3px 3px 0 #000;
+}
+
+.logo-title {
+    font-size: 11px;
+    color: var(--px-gold-hi);
+}
+
+.panel-title,
+.room-name,
+.stage-wait h1 {
+    font-size: 13px;
+    color: var(--px-gold-hi);
+}
+
+/* Full-bleed dark-fantasy splash */
+.background {
+    background:
+        linear-gradient(180deg, rgba(7, 4, 9, 0.28), rgba(7, 4, 9, 0.7)),
+        url("../images/background-main.png") center center / cover no-repeat !important;
+    image-rendering: pixelated;
+}
+
+.page-lobby .background {
+    background:
+        linear-gradient(180deg, rgba(7, 4, 9, 0.35), rgba(7, 4, 9, 0.72)),
+        url("../images/bg-lobby.png") center center / cover no-repeat !important;
+}
+
+.page-island .background {
+    background:
+        radial-gradient(ellipse at 50% 18%, rgba(180, 90, 40, 0.35), transparent 46%),
+        linear-gradient(180deg, #2a1028 0%, #1a0c22 28%, #120818 62%, #07040c 100%) !important;
+}
+
+.background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(228, 197, 106, 0.03) 0 1px, transparent 1px 4px);
+}
+
+.game-background {
+    background-size: cover !important;
+    background-position: center !important;
+    image-rendering: pixelated;
+}
+
+.game-bg-round-1 { background-image: url("../images/bg-round-1.png") !important; }
+.game-bg-round-2 { background-image: url("../images/bg-round-2.png") !important; }
+.game-bg-round-3 { background-image: url("../images/bg-round-3.png") !important; }
+.game-bg-round-4 { background-image: url("../images/bg-round-4.png") !important; }
+.game-bg-round-5 { background-image: url("../images/bg-round-5.png") !important; }
+.game-bg-round-6 { background-image: url("../images/bg-round-6.png") !important; }
+.game-bg-round-7 { background-image: url("../images/bg-round-7.png") !important; }
+.game-bg-default { background-image: url("../images/background-main.png") !important; }
+.game-bg-boss { background-image: url("../images/bg-boss.png") !important; }
+.game-bg-vote { background-image: url("../images/bg-vote.png") !important; }
+.game-bg-shop { background-image: url("../images/bg-shop.png") !important; }
+.game-bg-location-source { background-image: url("../images/bg-location-source.png") !important; }
+.game-bg-location-library { background-image: url("../images/bg-location-library.png") !important; }
+.game-bg-location-altar { background-image: url("../images/bg-location-altar.png") !important; }
+.game-bg-location-lab { background-image: url("../images/bg-location-lab.png") !important; }
+.game-bg-location-trial { background-image: url("../images/bg-location-trial.png") !important; }
+.game-bg-location-bunker { background-image: url("../images/bg-location-bunker.png") !important; }
+.game-bg-location-barracks { background-image: url("../images/bg-location-barracks.png") !important; }
+.game-bg-location-echo { background-image: url("../images/bg-location-echo.png") !important; }
+.game-bg-location-throne { background-image: url("../images/bg-location-throne.png") !important; }
+.game-bg-location-debt { background-image: url("../images/bg-location-debt.png") !important; }
+.game-bg-location-obelisk { background-image: url("../images/bg-location-obelisk.png") !important; }
+.game-bg-location-tower { background-image: url("../images/bg-location-tower.png") !important; }
+.game-bg-location-bandit { background-image: url("../images/bg-location-bandit.png") !important; }
+.game-bg-location-paranoia { background-image: url("../images/bg-location-paranoia.png") !important; }
+.game-bg-location-secrets { background-image: url("../images/bg-location-secrets.png") !important; }
+.game-bg-location-cave { background-image: url("../images/bg-location-cave.png") !important; }
+.game-bg-location-despair { background-image: url("../images/bg-location-despair.png") !important; }
+.game-bg-location-initiation { background-image: url("../images/bg-location-initiation.png") !important; }
+.game-bg-location-shadow-bazaar { background-image: url("../images/bg-location-shadow-bazaar.png") !important; }
+.game-bg-location-market { background-image: url("../images/bg-shop.png") !important; }
+
+/* Gold-framed panels like character sheets around a table */
+.top-bar,
+.panel,
+.room-card,
+.game-panel,
+.player-card,
+.flash,
+.user-dropdown,
+.player-select-content,
+.effects-popover-inner {
+    border-radius: 0 !important;
+    background: var(--px-panel) !important;
+    border: 2px solid var(--px-gold) !important;
+    box-shadow:
+        0 0 0 2px #000,
+        4px 4px 0 #000,
+        inset 0 0 0 1px #5a3a12 !important;
+    backdrop-filter: none;
+}
+
+.top-bar {
+    height: 72px;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: none !important;
+}
+
+.logo img {
+    width: 48px;
+    height: 48px;
+    border-radius: 0 !important;
+    image-rendering: pixelated;
+    border: 2px solid var(--px-gold);
+    background: #000;
+}
+
+.nav-link,
+.user-name {
+    font-family: "Press Start 2P", monospace;
+    font-size: 9px;
+    color: var(--px-gold-hi);
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    color: #fff;
+}
+
+/* CTA like “Start your journey”: crimson + thin gold */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-create-room,
+.btn-success,
+.btn-danger,
+.host-panel-btn,
+.start-btn,
+.ready-btn,
+.close-btn,
+.leave-btn,
+.not-ready-btn {
+    border-radius: 0 !important;
+    font-family: "Press Start 2P", monospace !important;
+    font-size: 9px !important;
+    line-height: 1.4;
+    padding: 10px 14px !important;
+    text-transform: none;
+    box-shadow: 2px 2px 0 #000 !important;
+    transform: none !important;
+}
+
+.btn-primary,
+.btn-create-room,
+.start-btn,
+.ready-btn,
+.host-panel-btn {
+    background: var(--px-cta) !important;
+    color: #fff !important;
+    border: 2px solid var(--px-gold) !important;
+}
+
+.btn-primary:hover,
+.btn-create-room:hover,
+.start-btn:hover,
+.ready-btn:hover,
+.host-panel-btn:hover {
+    background: #922428 !important;
+    box-shadow: 0 0 0 2px var(--px-gold-hi) !important;
+}
+
+.btn-success {
+    background: #2f5d32 !important;
+    border: 2px solid var(--px-gold) !important;
+    color: #fff !important;
+}
+
+.btn-danger,
+.close-btn,
+.not-ready-btn {
+    background: #5a1010 !important;
+    border: 2px solid #c9a227 !important;
+    color: #fff !important;
+}
+
+.btn-secondary,
+.leave-btn {
+    background: #1a1014 !important;
+    border: 2px solid var(--px-gold) !important;
+    color: var(--px-cream) !important;
+}
+
+.input-text,
+.team-name-input,
+.container input,
+.player-manage-inputs input {
+    border-radius: 0 !important;
+    font-family: "VT323", monospace;
+    font-size: 18px;
+    background: #0b0708 !important;
+    color: var(--px-cream) !important;
+    border: 2px solid var(--px-gold) !important;
+}
+
+.panel-subtitle,
+.section-title {
+    font-family: "Press Start 2P", monospace;
+    font-size: 10px;
+    color: var(--px-gold);
+}
+
+.room-item,
+.slot-item,
+.host-box {
+    border-radius: 0 !important;
+    background: rgba(20, 8, 10, 0.7) !important;
+    border: 1px solid var(--px-gold) !important;
+}
+
+.room-status,
+.player-effects-pill,
+.round-indicator,
+.timer-indicator,
+.turn-indicator,
+.boss-round-indicator {
+    border-radius: 0 !important;
+    font-family: "Press Start 2P", monospace;
+    font-size: 8px;
+}
+
+.boss-hp-bar,
+.boss-hp-bar-fill {
+    border-radius: 0 !important;
+}
+
+.boss-hp-bar {
+    border: 2px solid var(--px-gold) !important;
+    background: #140808 !important;
+    height: 18px;
+}
+
+.boss-hp-bar-fill {
+    background: linear-gradient(90deg, #6b1218, #e4c56a) !important;
+}
+
+/* Party portraits */
+.player-hood {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 4px;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: 2px solid var(--px-gold);
+    background: #050305;
+}
+
+.player-card.dead .player-hood {
+    filter: grayscale(1) brightness(0.45);
+}
+
+.player-card.empty .player-hood {
+    opacity: 0.4;
+    filter: grayscale(0.8);
+}
+
+.player-card.me {
+    box-shadow:
+        0 0 0 2px #000,
+        0 0 0 4px var(--px-gold-hi),
+        4px 4px 0 #000 !important;
+}
+
+.team-card-block .player-hood {
+    display: none;
+}
+
+/* Shop as a table of relics */
+.shop-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    max-height: 42vh;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.shop-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    background: rgba(20, 8, 10, 0.75);
+    border: 2px solid var(--px-gold);
+}
+
+.shop-item-name {
+    font-family: "Press Start 2P", monospace;
+    font-size: 9px;
+    color: var(--px-gold-hi);
+    margin-bottom: 4px;
+}
+
+.shop-item-desc {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.shop-item-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 16px;
+    color: var(--px-gold);
+}
+
+.shop-item-empty {
+    opacity: 0.45;
+}
+
+/* Auth modal: dark instead of white sheet */
+.container,
+.container form,
+.form-container {
+    background: #14080a !important;
+    color: var(--px-cream);
+    border-radius: 0 !important;
+}
+
+.container h1 {
+    font-family: "Press Start 2P", monospace;
+    font-size: 14px;
+    color: var(--px-gold-hi);
+}
+
+.container span,
+.container p,
+.container a {
+    color: #d8c9a8 !important;
+}
+
+.toggle {
+    background: linear-gradient(90deg, #5a1010, #3a0c10) !important;
+}
+
+.container button {
+    background: var(--px-cta) !important;
+    border: 2px solid var(--px-gold) !important;
+    border-radius: 0 !important;
+    font-family: "Press Start 2P", monospace;
+}
+
+.social-icons {
+    display: none;
+}
+
+.flash {
+    font-family: "Press Start 2P", monospace;
+    font-size: 9px;
+}
+
+.results-table th {
+    font-family: "Press Start 2P", monospace;
+    font-size: 8px;
+    color: var(--px-gold);
+}
+
+.main-container {
+    flex-wrap: wrap;
+}
+
+.hero-banner {
+    flex: 1 1 100%;
+    height: 200px;
+    margin-bottom: 8px;
+    border: 2px solid var(--px-gold);
+    box-shadow: 4px 4px 0 #000;
+    background: url("../images/bg-lobby.png") center / cover no-repeat;
+    image-rendering: pixelated;
+}
+
+.slot-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slot-portrait,
+.host-portrait {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: 2px solid var(--px-gold);
+    background: #050305;
+    flex-shrink: 0;
+}
+
+.host-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.room-item::before {
+    content: "";
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    background: url("../images/player-hoods.png") center / cover no-repeat;
+    image-rendering: pixelated;
+    border: 2px solid var(--px-gold);
+}
+
+.room-item {
+    display: flex;
+    align-items: center;
+}

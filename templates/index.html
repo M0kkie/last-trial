@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Последнее испытание — Остров{% endblock %}
+{% block body_class %}page-island{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/island.css') }}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="island-world">
+    <div class="island-stage">
+        <img class="island-map"
+             src="{{ url_for('static', filename='images/island-hub.png') }}?v=2"
+             alt="Остров испытаний">
+
+        <div class="island-hud">
+            <p class="island-kicker">Главный экран</p>
+            <h1 class="island-title">Остров испытаний</h1>
+        </div>
+
+        <button type="button" class="hotspot spot-tavern" data-hub-open="tavern">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-label">Таверна</span>
+        </button>
+        <button type="button" class="hotspot spot-arena" data-hub-open="arena">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-label">Арена</span>
+        </button>
+        <button type="button" class="hotspot spot-temple" data-hub-open="temple">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-label">Храм</span>
+        </button>
+        <button type="button" class="hotspot spot-lighthouse" data-hub-open="lighthouse">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-label">Маяк</span>
+        </button>
+    </div>
+</div>
+
+<div class="hub-modal" id="hub-tavern" hidden>
+    <div class="hub-panel pixel-window">
+        <button type="button" class="hub-close" data-hub-close aria-label="Закрыть">×</button>
+        <h2 class="panel-title">Таверна</h2>
+        <p class="hub-lead">Здесь собирают отряды. Выбери комнату или создай свою.</p>
+
+        <h3 class="panel-subtitle">Комнаты</h3>
+        <div class="panel-list hub-list">
+            {% if rooms %}
+                {% for room in rooms %}
+                    {% include 'partials/room_row.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-text">Нет активных комнат</div>
+            {% endif %}
+        </div>
+
+        {% if own_rooms %}
+            <h3 class="panel-subtitle">Ваши комнаты</h3>
+            <div class="panel-list hub-list">
+                {% for room in own_rooms %}
+                    {% set show_close = true %}
+                    {% include 'partials/room_row.html' %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('main.create_room') }}" id="create-room-form" class="hub-create">
+            <input type="text" name="room_name" class="input-text"
+                   placeholder="Название комнаты" maxlength="80" required>
+            <button type="submit" class="btn btn-create-room">Создать комнату</button>
+        </form>
+    </div>
+</div>
+
+<div class="hub-modal" id="hub-arena" hidden>
+    <div class="hub-panel pixel-window">
+        <button type="button" class="hub-close" data-hub-close aria-label="Закрыть">×</button>
+        <h2 class="panel-title">Арена</h2>
+        <p class="hub-lead">Лучшие команды по очкам за испытание.</p>
+        <div class="panel-list hub-list">
+            {% if team_ranks %}
+                <ol class="rank-list">
+                    {% for row in team_ranks %}
+                        <li class="rank-row">
+                            <span class="rank-place">{{ loop.index }}</span>
+                            <span class="rank-name">{{ row.team_name }}</span>
+                            <span class="rank-meta">{{ '%.1f'|format(row.score) }} оч. · {{ row.games }} игр</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="empty-text">Пока никто не завершил испытание</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="hub-modal" id="hub-temple" hidden>
+    <div class="hub-panel pixel-window">
+        <button type="button" class="hub-close" data-hub-close aria-label="Закрыть">×</button>
+        <h2 class="panel-title">Храм</h2>
+        <p class="hub-lead">Краткий устав острова.</p>
+        <ul class="hub-rules">
+            <li>8 игроков и ведущий. 7 раундов вопросов, затем босс.</li>
+            <li>На раунд — 60 секунд. Ведущий судит ответы.</li>
+            <li>После раундов 1–6: шанс 1/3 на голосование, иначе локация или лавка.</li>
+        </ul>
+        <a class="btn btn-secondary" href="{{ url_for('main.rules') }}">Полные правила</a>
+    </div>
+</div>
+
+<div class="hub-modal" id="hub-lighthouse" hidden>
+    <div class="hub-panel pixel-window">
+        <button type="button" class="hub-close" data-hub-close aria-label="Закрыть">×</button>
+        <h2 class="panel-title">Маяк</h2>
+        <p class="hub-lead">Старый берег — классическое лобби с двумя панелями.</p>
+        <a class="btn btn-secondary" href="{{ url_for('main.index_classic') }}">Открыть первый вариант</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="pixel-footer">
+    <div class="footer-col">
+        <p class="footer-copy">© {{ 2026 }} Последнее испытание</p>
+        <p class="footer-build">Версия {{ game_version }}</p>
+    </div>
+    <nav class="footer-links" aria-label="Вспомогательные ссылки">
+        <a href="{{ url_for('main.privacy') }}">Политика конфиденциальности</a>
+        <a href="{{ url_for('main.terms') }}">Пользовательское соглашение</a>
+        <a href="{{ url_for('main.contacts') }}">Контакты</a>
+    </nav>
+    <div class="footer-social" aria-label="Соцсети">
+        <a href="#" class="social-chip">TG</a>
+        <a href="#" class="social-chip">DS</a>
+        <a href="#" class="social-chip">VK</a>
+        <a href="#" class="social-chip">YT</a>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/island.js') }}"></script>
+{% endblock %}

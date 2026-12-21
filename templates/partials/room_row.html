@@ -1,0 +1,38 @@
+<div class="room-item">
+    <div class="room-main">
+        <div class="room-name">{{ room.name }}</div>
+        <div class="room-meta">
+            <span class="room-players">
+                {{ room.slots | selectattr('user_id', 'ne', None) | list | length }}/8
+            </span>
+            {% set status = room.status %}
+            {% if status == 'waiting' %}
+                <span class="room-status status-waiting">Набор игроков</span>
+            {% elif status == 'ready' %}
+                <span class="room-status status-ready">Ожидание начала</span>
+            {% elif status == 'playing' %}
+                <span class="room-status status-playing">В игре</span>
+            {% else %}
+                <span class="room-status status-finished">Завершена</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="room-actions">
+        <button type="button"
+                class="btn btn-secondary join-room-btn"
+                data-room-id="{{ room.id }}">
+            Войти
+        </button>
+        {% if show_close|default(false) and room.status != 'finished' and not room.is_closed %}
+            <form method="POST"
+                  action="{{ url_for('main.close_room_from_index', room_id=room.id) }}"
+                  style="display:inline-block; margin-left:6px;">
+                <button type="submit"
+                        class="btn btn-danger btn-small"
+                        onclick="return confirm('Закрыть эту комнату без сохранения результата?');">
+                    Закрыть
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>

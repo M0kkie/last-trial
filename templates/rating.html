@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block body_class %}page-lobby{% endblock %}
+{% block title %}Рейтинг — Последнее испытание{% endblock %}
+{% block content %}
+<div class="room-container">
+    <div class="room-card">
+        <h1>Рейтинг</h1>
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Ник</th>
+                    <th>Игр сыграно</th>
+                    <th>Игр проведено</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.games_played }}</td>
+                    <td>{{ u.games_hosted }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">Пока пусто</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}">
+<style>
+.results-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.results-table th, .results-table td { border-bottom: 1px solid rgba(255,255,255,0.15); padding: 8px; text-align: left; }
+</style>
+{% endblock %}

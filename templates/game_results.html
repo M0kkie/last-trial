@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-lobby{% endblock %}
+
+{% block title %}Результаты игры — {{ room.name }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}">
+<style>
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 14px;
+    }
+    .results-table th,
+    .results-table td {
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        padding: 6px 8px;
+        text-align: center;
+    }
+    .results-table th {
+        background: rgba(255,255,255,0.06);
+        font-weight: 600;
+    }
+    .results-section-title {
+        font-size: 20px;
+        margin-top: 4px;
+        margin-bottom: 8px;
+        color: #d1c4ff;
+    }
+    .team-summary {
+        margin-top: 20px;
+    }
+    .results-footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-container">
+    <div class="room-card">
+        <h1>Результаты игры</h1>
+        <p style="margin-top:8px;">Комната: {{ room.name }}</p>
+        <p style="margin-top:4px; font-size:14px; opacity:0.9;">
+            Команда: {{ room.team_name }}
+        </p>
+
+        <h2 class="results-section-title">Результаты игроков</h2>
+
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Ник</th>
+                    <th>HP потеряно</th>
+                    <th colspan="4">Очки</th>
+                    <th>Предметы</th>
+                    <th>Дебаффы</th>
+                    <th>Урон боссу</th>
+                    <th>Смерти</th>
+                    <th>Статус</th>
+                    <th>Итого</th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>Заработано</th>
+                    <th>Передано</th>
+                    <th>Получено</th>
+                    <th>Потрачено</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ps in player_states %}
+                    {% set st = stats.get(ps.user_id) %}
+                    {% if st %}
+                        <tr>
+                            <td>{{ st.slot or '-' }}</td>
+                            <td>{{ st.user.username if st.user else ('Игрок ' ~ ps.user_id) }}</td>
+                            <td>{{ st.hp_lost }}</td>
+
+                            <td>{{ st.score_earned }}</td>
+                            <td>{{ st.score_given }}</td>
+                            <td>{{ st.score_received }}</td>
+                            <td>{{ st.score_spent }}</td>
+
+                            <td>
+                                {% if st['items'] %}
+                                    {{ st['items']|join(', ') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if st['debuffs'] %}
+                                    {{ st['debuffs']|join(', ') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>{{ st.boss_damage }}</td>
+                            <td>{{ st.deaths }}</td>
+                            <td>{{ 'Выжил' if not st.is_dead else 'Погиб' }}</td>
+                            <td>{{ '%.1f'|format(st.points_total) }}</td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="team-summary">
+            <h2 class="results-section-title">Баллы команды</h2>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Команда</th>
+                        <th>HP (баллы)</th>
+                        <th colspan="4">Очки (баллы)</th>
+                        <th>Предметы (баллы)</th>
+                        <th>Дебаффы (баллы)</th>
+                        <th>Урон боссу (баллы)</th>
+                        <th>Смерти (баллы)</th>
+                        <th>Статус (баллы)</th>
+                        <th>Итого</th>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th></th>
+                        <th>Заработано</th>
+                        <th>Передано</th>
+                        <th>Получено</th>
+                        <th>Потрачено</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ room.team_name }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_hp_lost) }}</td>
+
+                        <td>{{ '%.1f'|format(team_stats.points_score_earned) }}</td>
+                        <td>0</td>  {# передано очков не даёт баллов #}
+                        <td>0</td>  {# получено очков не даёт баллов #}
+                        <td>{{ '%.1f'|format(team_stats.points_score_spent) }}</td>
+
+                        <td>{{ '%.1f'|format(team_stats.points_items) }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_debuffs) }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_boss_damage) }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_deaths) }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_status) }}</td>
+                        <td>{{ '%.1f'|format(team_stats.points_total) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% if user.is_authenticated and user.id == room.host_id %}
+            <div class="results-footer">
+                <form method="post" action="{{ url_for('main.close_room_from_index', room_id=room.id) }}">
+                    <button type="submit" class="btn btn-danger">
+                        Завершить игру
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

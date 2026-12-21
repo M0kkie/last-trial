@@ -1,0 +1,221 @@
+.classic-note {
+    width: 100%;
+    text-align: center;
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.classic-note a {
+    color: #e4c56a;
+}
+
+.main-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* Общий стиль панели */
+
+.panel {
+    flex: 1;
+    min-width: 0;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 18px;
+    padding: 20px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-title {
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: #e0d7ff;
+}
+
+.panel-subtitle {
+    font-size: 16px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    color: #c3baff;
+}
+
+/* Форма создания комнаты */
+
+#create-room-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input-text {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+}
+
+.input-text::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-create-room {
+    margin-top: 4px;
+    background: #2e7d32;
+    color: #fff;
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn-create-room:hover {
+    background: #388e3c;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 2px rgba(56, 142, 60, 0.5);
+}
+
+/* Список внутри панели */
+
+.panel-list {
+    margin-top: 8px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Стилизуем скроллбар немного */
+
+.panel-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.panel-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+}
+
+/* Карточка комнаты */
+
+.room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.room-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.room-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.room-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #ddd;
+}
+
+.room-players {
+    opacity: 0.9;
+}
+
+/* Статусы комнат */
+
+.room-status {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.status-waiting {
+    background: rgba(76, 175, 80, 0.16);
+    color: #a5d6a7;
+}
+
+.status-ready {
+    background: rgba(255, 152, 0, 0.16);
+    color: #ffcc80;
+}
+
+.status-playing {
+    background: rgba(244, 67, 54, 0.18);
+    color: #ef9a9a;
+}
+
+.status-finished {
+    background: rgba(158, 158, 158, 0.18);
+    color: #e0e0e0;
+}
+
+/* Кнопка "Войти" */
+
+.room-actions {
+    flex-shrink: 0;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 999px;
+    padding: 7px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.20);
+    transform: translateY(-1px);
+}
+
+.empty-text {
+    font-size: 13px;
+    opacity: 0.8;
+    padding: 8px 2px;
+}
+
+/* Адаптив для узких экранов */
+
+@media (max-width: 900px) {
+    .main-container {
+        flex-direction: column;
+        max-width: 620px;
+        gap: 24px;
+    }
+}

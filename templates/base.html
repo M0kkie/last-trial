@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Последнее испытание{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Основные стили -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pixel.css') }}">
+    <!-- Сюда каждая страница сможет подмешать свои стили -->
+    {% block styles %}{% endblock %}
+
+    <!-- Иконки Font Awesome для модалки и т.п. -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body data-auth="{{ 1 if user.is_authenticated else 0 }}" class="pixel-world {% block body_class %}page-index{% endblock %}">
+
+    <!-- Фон на всю страницу -->
+    <div class="background"></div>
+
+    <!-- Верхняя панель -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo">
+                <!-- Заменишь src на свой логотип -->
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Логотип">
+                <div class="logo-text">
+                    <span class="logo-title">Последнее испытание</span>
+                </div>
+            </div>
+        </div>
+        <nav class="top-bar-right">
+            <a href="{{ url_for('main.rules') }}" class="nav-link">Правила игры</a>
+            <a href="{{ url_for('main.rating') }}" class="nav-link">Рейтинг</a>
+
+            {% if user.is_authenticated %}
+                <div class="user-menu">
+                    <span class="user-name" id="user-menu-toggle">{{ user.username }}</span>
+                    <div class="user-dropdown" id="user-dropdown">
+                        <!-- Страница профиля сделаем позже -->
+                        <a href="#" class="dropdown-item">Профиль</a>
+                        <a href="{{ url_for('main.logout') }}" class="dropdown-item">Выйти</a>
+                    </div>
+                </div>
+            {% else %}
+                <button class="btn btn-primary" id="open-auth-btn" type="button">
+                    Войти
+                </button>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Сообщения flash -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Основной контент -->
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}{% endblock %}
+
+    <!-- Модальное окно авторизации/регистрации -->
+    {% include 'auth_modal.html' %}
+
+    <!-- Общие скрипты -->
+    <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Последнее испытание — Классическое лобби{% endblock %}
+{% block body_class %}page-index{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="hero-banner" aria-hidden="true"></div>
+    <p class="classic-note">Первый вариант главной. <a href="{{ url_for('main.index') }}">Вернуться на остров</a></p>
+    <section class="panel panel-left">
+        <h2 class="panel-title">Создание комнаты</h2>
+        <form method="POST" action="{{ url_for('main.create_room') }}" id="create-room-form">
+            <input type="text" name="room_name" class="input-text"
+                   placeholder="Название комнаты" maxlength="80" required>
+            <button type="submit" class="btn btn-create-room">Создать комнату</button>
+        </form>
+
+        <h3 class="panel-subtitle">Ваши комнаты</h3>
+        <div class="panel-list">
+            {% if own_rooms %}
+                {% for room in own_rooms %}
+                    {% set show_close = true %}
+                    {% include 'partials/room_row.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-text">У вас ещё нет созданных комнат</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="panel panel-right">
+        <h2 class="panel-title">Список комнат</h2>
+        <div class="panel-list">
+            {% if rooms %}
+                {% for room in rooms %}
+                    {% include 'partials/room_row.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-text">Нет активных комнат</div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}

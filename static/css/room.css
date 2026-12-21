@@ -1,0 +1,225 @@
+.room-container {
+    max-width: 900px;
+    margin: 40px auto;
+}
+
+.room-card {
+    background: rgba(0, 0, 0, 0.78);
+    border-radius: 20px;
+    padding: 24px 22px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Заголовок комнаты */
+
+.room-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+}
+
+.room-name {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.room-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.team-name-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.team-name-input {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 10px;
+    font-size: 13px;
+    color: #fff;
+}
+
+.team-name-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.team-name-text {
+    font-weight: 600;
+}
+
+.room-info-line {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Секция слотов */
+
+.slots-section {
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #d1c4ff;
+}
+
+.slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.slot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.slot-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.slot-label {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.slot-user {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Статусы слота */
+
+.slot-occupied {
+    border-left: 4px solid #ff7043;
+}
+
+.slot-current {
+    border-left: 4px solid #e53935;
+}
+
+.slot-ready {
+    border-left: 4px solid #43a047;
+    background: rgba(67, 160, 71, 0.15);
+}
+
+/* Текст вместо кнопки */
+
+.slot-note {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+/* Ведущий */
+
+.host-section {
+    margin-bottom: 18px;
+}
+
+.host-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.host-label {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.host-name {
+    font-weight: 600;
+}
+
+/* Панель действий */
+
+.actions-section {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Кнопки */
+
+.btn-small {
+    font-size: 12px;
+    padding: 6px 10px;
+}
+
+.start-btn {
+    background: #2e7d32;
+    color: #fff;
+}
+
+.start-btn[disabled] {
+    background: #455a64;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.close-btn {
+    background: #c62828;
+    color: #fff;
+    margin-left: 8px;
+}
+
+.ready-btn {
+    background: #43a047;
+    color: #fff;
+}
+
+.not-ready-btn {
+    background: #e53935;
+    color: #fff;
+}
+
+.leave-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+/* Группы действий */
+
+.host-actions {
+    display: flex;
+    align-items: center;
+}
+
+.player-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ready-form,
+.leave-form {
+    display: inline-block;
+}
+
+.slot-hoverable.slot-hover {
+    background: rgba(255, 255, 255, 0.10);
+}
